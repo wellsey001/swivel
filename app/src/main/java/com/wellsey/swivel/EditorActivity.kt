@@ -120,7 +120,7 @@ class EditorActivity : Activity(), Preview.Listener {
         record = button("Record a move") { if (path != null) halt() else startMove() }
         val transport = LinearLayout(this).apply {
             gravity = Gravity.CENTER; setPadding(dp(12), dp(10), dp(12), dp(2))
-            for ((i, v) in listOf(play, key, record).withIndex()) addView(v, LinearLayout.LayoutParams(0, -2, if (i == 2) 1.35f else 1f).apply { if (i > 0) marginStart = dp(8) })
+            for ((i, v) in listOf(play, key, record).withIndex()) addView((v as TextView).apply { setPadding(dp(6), 0, dp(6), 0); maxLines = 1 }, LinearLayout.LayoutParams(0, -2, if (i == 0) 0.8f else 1.25f).apply { if (i > 0) marginStart = dp(8) })
         }
         timeline = Timeline(this)
         timeline.onScrub = { t -> if (path == null) { if (playing) halt(); at = t; preview?.seek(t); position() } }

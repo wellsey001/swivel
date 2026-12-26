@@ -19,8 +19,9 @@ adb shell am start -n $PKG/.EditorActivity --es id ${N}_007 --eu main file://$D/
 shot 02-editor 6
 dump; [ -n "$(find_it 'Add point')" ] || { echo 'MISSING: the editor did not open'; adb logcat -d | grep -iE 'swivel|MediaExtractor|MediaCodec' | tail -40; exit 0; }
 adb shell input swipe 700 700 400 700 400; shot 03-dragged 1
-tap "Add point"; adb shell input swipe 800 1750 300 1750 500; sleep 2
+tap "Add point"; adb shell input swipe 850 1960 350 1960 900; sleep 3
 adb shell input swipe 300 700 700 600 400; shot 04-second-point 1
+adb shell input swipe 500 1960 700 1960 900; shot 04b-between 3
 tap "Play"; shot 05-playing 1; sleep 5; shot 06-played 1
 tap "Tiny planet"; shot 07-planet 2; tap "Undo"
 tap "Shape"; tap "16:9"; shot 08-wide 2
