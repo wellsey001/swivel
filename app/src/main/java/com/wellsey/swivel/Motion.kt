@@ -130,8 +130,11 @@ class Motion(t: Telemetry) {
         private val UP = V3(0.0, 0.0, 1.0)
         private val AHEAD = V3(0.0, 0.0, 1.0)    // out through the first lens
 
-        /** The X3's sensor sits turned in the camera, the same way as in the X5 (measured by web360). */
-        fun rig(a: FloatArray, i: Int) = V3(a[i * 3 + 2].toDouble(), a[i * 3].toDouble(), a[i * 3 + 1].toDouble())
+        /**
+         * From the motion sensor's axes to the camera's. Measured on X3 footage: of the 24 square ways it could sit,
+         * this is the one where turning by the gyro best matches how the picture moved, and it's within about a degree.
+         */
+        fun rig(a: FloatArray, i: Int) = V3(-a[i * 3 + 2].toDouble(), a[i * 3].toDouble(), -a[i * 3 + 1].toDouble())
 
         /** Camera to world, for a camera that feels up along [up] and faces x. */
         fun upright(up: V3): Rot {

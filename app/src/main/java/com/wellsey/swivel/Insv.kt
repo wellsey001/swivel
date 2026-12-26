@@ -19,7 +19,7 @@ class NotInsta360 : Exception("This isn't an original Insta360 file")
 class Telemetry(
     val model: String,
     val lenses: List<Lens>?,
-    /** Microseconds on the camera's clock when the first frame was taken. */
+    /** Microseconds on the camera's clock at the middle of the first frame. */
     val firstFrame: Long,
     val times: LongArray,
     /** Three numbers a sample: how fast it's turning, in radians a second. */
@@ -64,10 +64,13 @@ object Insv {
                 }
             }
         }
+        // The sensor reads its picture out row by row, so the middle of a frame is taken half that time later.
+        // Measured on an X3: the picture and the motion line up best about 11 ms after the stated time, most of which is this.
+        val middle = (info.real(25).coerceIn(0.0, 40.0) * 500).toLong()
         val crop = info.message(27)
         // The newest calibration describes the lenses best
         val lenses = listOf(54, 53, 5).firstNotNullOfOrNull { Lens.parse(info.text(it), crop) }
-        return Telemetry(info.text(2), lenses, info.number(24) * if (raw) 1 else 1000, times, g, a, info.number(80) == 1L)
+        return Telemetry(info.text(2), lenses, info.number(24) * (if (raw) 1 else 1000) + middle, times, g, a, info.number(80) == 1L)
     }
 
     private class Place(val at: Long, val size: Int)
@@ -111,6 +114,7 @@ object Insv {
 class Message(private val b: ByteArray) {
     private val numbers = HashMap<Int, Long>()
     private val blocks = HashMap<Int, ByteArray>()
+    private val reals = HashMap<Int, Double>()
 
     init {
         var at = 0
@@ -129,7 +133,7 @@ class Message(private val b: ByteArray) {
             val field = (tag ushr 3).toInt()
             when ((tag and 7).toInt()) {
                 0 -> numbers[field] = varint()
-                1 -> at += 8
+                1 -> { if (at + 8 <= b.size) reals[field] = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN).getDouble(at); at += 8 }
                 2 -> {
                     val n = varint()
                     if (n < 0 || n > b.size - at) break
@@ -142,6 +146,7 @@ class Message(private val b: ByteArray) {
     }
 
     fun number(field: Int) = numbers[field] ?: 0L
+    fun real(field: Int) = reals[field]?.takeIf { it.isFinite() } ?: 0.0
     fun text(field: Int) = blocks[field]?.let { String(it, Charsets.UTF_8) } ?: ""
     fun message(field: Int) = blocks[field]?.let { Message(it) }
 }

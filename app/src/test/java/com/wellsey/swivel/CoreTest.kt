@@ -31,8 +31,8 @@ class CoreTest {
             val up = pose(t).inverse * V3(0.0, 0.0, 1.0)
             fun put(o: FloatArray, v: V3, e: Double) {        // back from the camera's frame to the sensor's
                 o[i * 3] = (v.y + r.nextDouble(-1.0, 1.0) * e).toFloat()
-                o[i * 3 + 1] = (v.z + r.nextDouble(-1.0, 1.0) * e).toFloat()
-                o[i * 3 + 2] = (v.x + r.nextDouble(-1.0, 1.0) * e).toFloat()
+                o[i * 3 + 1] = (-v.z + r.nextDouble(-1.0, 1.0) * e).toFloat()
+                o[i * 3 + 2] = (-v.x + r.nextDouble(-1.0, 1.0) * e).toFloat()
             }
             put(g, rate + V3(0.004, -0.003, 0.002) * (noise * 10), noise); put(a, up, noise * 3)
         }
@@ -146,7 +146,7 @@ class CoreTest {
     @Test fun readsBothFileLayouts() {
         for (indexed in listOf(false, true)) {
             val t = Insv.read(bytes(file(indexed)))
-            assertEquals("Insta360 X3", t.model); assertEquals(7_000_000L, t.firstFrame)
+            assertEquals("Insta360 X3", t.model); assertEquals(7_010_000L, t.firstFrame)
             assertEquals(200, t.times.size); assertEquals(6_901_000L, t.times[1])
             assertEquals(1f, t.accel[1], 1e-6f); assertEquals(Math.toRadians(-500.0).toFloat(), t.gyro[2], 1e-5f)
             assertNotNull(t.lenses)
