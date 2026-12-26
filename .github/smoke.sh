@@ -12,11 +12,12 @@ shot() { sleep "${2:-2}"; adb exec-out screencap -p > "$OUT/$1.png"; }
 adb logcat -c; adb logcat -b crash -c
 
 adb shell am start -n $PKG/.MainActivity; shot 01-empty 4
-D=/sdcard/Android/data/$PKG/files; adb shell mkdir -p $D; adb push .github/sample/. $D/
-U=$(adb shell pm list packages -U $PKG | grep -oE 'uid:[0-9]+' | cut -d: -f2); adb shell "chown -R $U /data/media/0/Android/data/$PKG/files; chmod -R 777 /data/media/0/Android/data/$PKG/files"
+D=/data/data/$PKG/files; adb push .github/sample /data/local/tmp/
+adb shell "mkdir -p $D; cp /data/local/tmp/sample/* $D/; chown -R \$(stat -c %u:%g /data/data/$PKG) $D; restorecon -R $D; ls -laZ $D"
 N=20260816_141502
 adb shell am start -n $PKG/.EditorActivity --es id ${N}_007 --eu main file://$D/VID_${N}_00_007.insv --eu second file://$D/VID_${N}_10_007.insv --eu small file://$D/LRV_${N}_11_007.insv
 shot 02-editor 6
+dump; [ -n "$(find_it 'Add point')" ] || { echo 'MISSING: the editor did not open'; adb logcat -d | grep -iE 'swivel|MediaExtractor|MediaCodec' | tail -40; exit 0; }
 adb shell input swipe 700 700 400 700 400; shot 03-dragged 1
 tap "Add point"; adb shell input swipe 800 1750 300 1750 500; sleep 2
 adb shell input swipe 300 700 700 600 400; shot 04-second-point 1
